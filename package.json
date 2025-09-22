@@ -1,0 +1,26 @@
+{
+  "name": "offensive-language-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "seed": "node src/seed.js",
+    "generate": "node src/generate_csv.js",
+    "start": "node src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@dsojevic/profanity-list": "^1.0.0",
+    "@langchain/core": "^0.3.77",
+    "@upstash/vector": "^1.2.2",
+    "cors": "^2.8.5",
+    "csv-parser": "^3.2.0",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "langchain": "^0.3.34"
+  }
+}
