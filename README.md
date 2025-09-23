@@ -128,6 +128,7 @@ Using LangChain's RecursiveCharacterTextSplitter ensures that:
    ```env
    VECTOR_URL=your_upstash_vector_url
    VECTOR_TOKEN=your_upstash_vector_token
+   REDIS_URL=your_redis_url
    PORT=8000
    ```
 
@@ -156,6 +157,7 @@ Using LangChain's RecursiveCharacterTextSplitter ensures that:
 | `VECTOR_URL` | Upstash Vector database URL | Yes | - |
 | `VECTOR_TOKEN` | Upstash Vector authentication token | Yes | - |
 | `PORT` | Server port number | No | 8000 |
+| `REDIS_URL` | Upstash Redis Url | Yes | - |
 
 ### API Testing
 ```bash
