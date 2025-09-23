@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/index.js",
-    "seed": "node src/seed.js",
-    "generate": "node src/generate_csv.js",
+    "seed": "node src/scripts/seed.js",
+    "generate": "node src/scripts/generate-csv.js",
     "start": "node src/index.js"
   },
   "keywords": [],
@@ -21,6 +21,9 @@
     "csv-parser": "^3.2.0",
     "dotenv": "^17.2.2",
     "express": "^5.1.0",
-    "langchain": "^0.3.34"
+    "express-rate-limit": "^8.1.0",
+    "ioredis": "^5.8.0",
+    "langchain": "^0.3.34",
+    "rate-limit-redis": "^4.2.2"
   }
 }
