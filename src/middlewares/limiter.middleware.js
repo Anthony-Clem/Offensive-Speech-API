@@ -3,7 +3,11 @@ import RedisStore from "rate-limit-redis";
 import Redis from "ioredis";
 
 export const limiter = () => {
-  const redis = new Redis(process.env.REDIS_URL, { tls: true, maxRetriesPerRequest: 5 });
+  const redis = new Redis(process.env.REDIS_URL, {
+    tls: process.env.REDIS_URL?.startsWith("rediss://") ? { rejectUnauthorized: false } : undefined,
+    maxRetriesPerRequest: 5,
+  });
+  redis.on("error", (err) => console.error("Redis error:", err.message));
 
   return rateLimit({
     store: new RedisStore({ sendCommand: (...args) => redis.call(...args) }),

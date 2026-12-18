@@ -2,18 +2,19 @@ import { Index } from "@upstash/vector";
 import { WHITELIST } from "../lib/constants.js";
 import { splitTextIntoSemantics, splitTextIntoWords } from "../lib/utils.js";
 
+const THRESHOLD = 0.88;
+const index = new Index({
+  url: process.env.VECTOR_URL,
+  token: process.env.VECTOR_TOKEN,
+  cache: false,
+});
+
 export const checkerController = async (req, res) => {
   if (!req.is("application/json")) {
     return res.status(406).json({ message: "JSON body expected" });
   }
 
   try {
-    const index = new Index({
-      url: process.env.VECTOR_URL,
-      token: process.env.VECTOR_TOKEN,
-      cache: false,
-    });
-
     const body = req.body;
     let { message } = body;
 
@@ -26,8 +27,9 @@ export const checkerController = async (req, res) => {
     }
 
     message = message
+      .toLowerCase()
       .split(/\s/)
-      .filter((word) => !WHITELIST.includes(word.toLowerCase()))
+      .filter((word) => !WHITELIST.includes(word))
       .join(" ");
 
     const [semanticChunks, wordChunks] = await Promise.all([
@@ -35,44 +37,28 @@ export const checkerController = async (req, res) => {
       splitTextIntoWords(message),
     ]);
 
-    const flaggedFor = new Set();
-    const vectorRes = await Promise.all([
-      ...wordChunks.map(async (wordChunk) => {
+    const flaggedFor = [];
+    const vectorRes = await Promise.all(
+      [...wordChunks, ...semanticChunks].map(async (chunk) => {
         const [vector] = await index.query({
           topK: 1,
-          data: wordChunk,
+          data: chunk,
           includeMetadata: true,
         });
 
-        if (vector && vector.score > 0.95) {
-          flaggedFor.add({
+        if (vector && vector.score > THRESHOLD) {
+          flaggedFor.push({
             text: vector.metadata.text,
             score: vector.score,
           });
         }
 
-        return { score: 0 };
+        return vector ?? { score: 0 };
       }),
-      ...semanticChunks.map(async (semanticChunk) => {
-        const [vector] = await index.query({
-          topK: 1,
-          data: semanticChunk,
-          includeMetadata: true,
-        });
+    );
 
-        if (vector && vector.score > 0.95) {
-          flaggedFor.add({
-            text: vector.metadata.text,
-            score: vector.score,
-          });
-        }
-
-        return vector;
-      }),
-    ]);
-
-    if (flaggedFor.size > 0) {
-      const sorted = Array.from(flaggedFor).sort((a, b) => (a.score > b.score ? -1 : 1));
+    if (flaggedFor.length > 0) {
+      const sorted = flaggedFor.sort((a, b) => b.score - a.score);
 
       return res.status(200).json({
         isOffensiveSpeech: true,
@@ -80,10 +66,10 @@ export const checkerController = async (req, res) => {
         flaggedFor: sorted[0].text,
       });
     } else {
-      const mostProfaneChunk = vectorRes.sort((a, b) => (a.score > b.score ? -1 : 1))[0];
+      const mostProfaneChunk = vectorRes.sort((a, b) => b.score - a.score)[0];
 
       return res.status(200).json({
-        isOffensizeSpeech: false,
+        isOffensiveSpeech: false,
         score: mostProfaneChunk.score,
       });
     }

@@ -12,6 +12,18 @@ app.use(cors());
 
 app.use(limiter());
 
+app.get("/", (req, res) => {
+  res.json({
+    name: "Offensive Speech API",
+    description: "Checks a message for offensive speech using vector similarity.",
+    example: {
+      method: "POST",
+      path: "/",
+      body: { message: "your text here" },
+    },
+  });
+});
+
 app.post("/", checkerController);
 
 app.listen(PORT, () => {
